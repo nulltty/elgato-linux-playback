@@ -45,8 +45,6 @@ On most distributions, you can install dependencies with:
 ```bash
 sudo pacman -S mpv ffmpeg v4l-utils pipewire-pulse
 
-
 or 
 
-```bash
 sudo apt install mpv ffmpeg v4l-utils pipewire-audio

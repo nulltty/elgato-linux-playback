@@ -29,10 +29,10 @@ while IFS= read -r line; do
   fi
 done < <(v4l2-ctl --list-devices)
 
-[ ${#VALID_DEVICES[@]} -eq 0 ] && echo "❌ Tidak ada video capture device valid" && exit 1
+[ ${#VALID_DEVICES[@]} -eq 0 ] && echo "❌ No valid video capture devices found" && exit 1
 
 # ===============================
-# MENU VIDEO
+# VIDEO MENU
 # ===============================
 echo "=== Capture Card (VIDEO) ==="
 for i in "${!VALID_DEVICES[@]}"; do
@@ -40,13 +40,13 @@ for i in "${!VALID_DEVICES[@]}"; do
 done
 
 echo
-read -rp "Pilih video device: " IDX
+read -rp "Select video device: " IDX
 VIDEO_DEV="${VALID_DEVICES[$IDX]}"
 
-[ -z "$VIDEO_DEV" ] && echo "❌ Pilihan tidak valid" && exit 1
+[ -z "$VIDEO_DEV" ] && echo "❌ Invalid selection" && exit 1
 
 # ===============================
-# DETECT AUDIO SOURCE (Pulse) - FILTER ELGATO ONLY
+# DETECT AUDIO SOURCE (Pulse) - ELGATO ONLY
 # ===============================
 mapfile -t AUDIO_DEVICES < <(
   pactl list short sources | grep -i elgato
@@ -54,7 +54,7 @@ mapfile -t AUDIO_DEVICES < <(
 
 if [ ${#AUDIO_DEVICES[@]} -eq 0 ]; then
   echo
-  echo "⚠️  Tidak ada audio source Elgato terdeteksi (Pulse)"
+  echo "⚠️  No Elgato audio sources detected (Pulse)"
 else
   echo
   echo "=== Capture Card (AUDIO - Elgato Only) ==="
@@ -63,14 +63,13 @@ else
   done
 
   echo
-  read -rp "Pilih audio source Elgato (kosong = tanpa audio): " AIDX
+  read -rp "Select Elgato audio source (empty = no audio): " AIDX
 
   AUDIO_SRC=""
   if [[ -n "$AIDX" ]]; then
     AUDIO_SRC=$(echo "${AUDIO_DEVICES[$AIDX]}" | awk '{print $2}')
   fi
 fi
-
 
 # ===============================
 # INFO
@@ -88,7 +87,7 @@ LOOPBACK_ID=""
 
 if [[ -n "$AUDIO_SRC" ]]; then
   LOOPBACK_ID=$(pactl load-module module-loopback source="$AUDIO_SRC" latency_msec=20)
-  echo "🔊 Audio loopback aktif (module id: $LOOPBACK_ID)"
+  echo "🔊 Audio loopback enabled (module id: $LOOPBACK_ID)"
 fi
 
 # ===============================
@@ -108,5 +107,5 @@ mpv av://v4l2:$VIDEO_DEV \
 # ===============================
 if [[ -n "$LOOPBACK_ID" ]]; then
   pactl unload-module "$LOOPBACK_ID"
-  echo "🔇 Audio loopback dimatikan"
+  echo "🔇 Audio loopback disabled"
 fi
